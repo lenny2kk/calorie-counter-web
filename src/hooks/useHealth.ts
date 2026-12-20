@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { arrayRemove, arrayUnion, collection, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useCalorieTracker } from './useCalorieTracker';
 import type { HealthReport } from '../services/healthAdvisor';
+import { bloodDocId, normalizeBloodTest, type BloodTest } from '../utils/blood';
 import { normalizeProfile, PROFILE_ID, type HealthProfile } from '../utils/healthProfile';
 import { normalizeHealthDay, type BloodPressureReading, type HealthDay } from '../utils/health';
 
@@ -12,6 +13,7 @@ export const useHealth = () => {
   const [days, setDays] = useState<HealthDay[]>([]);
   const [analysis, setAnalysis] = useState<HealthReport | null>(null);
   const [profile, setProfile] = useState<HealthProfile | null>(null);
+  const [bloodTests, setBloodTests] = useState<BloodTest[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -28,6 +30,12 @@ export const useHealth = () => {
         // Ostatnia analiza AI leży w tej samej kolekcji (id „analysis”), więc kasuje się razem z resztą danych
         const saved = snap.docs.find((d) => d.id === 'analysis')?.data();
         setAnalysis(saved && typeof saved.summary === 'string' ? (saved as HealthReport) : null);
+        setBloodTests(
+          snap.docs
+            .map((d) => normalizeBloodTest(d.id, d.data()))
+            .filter((t): t is BloodTest => t !== null)
+            .sort((a, b) => a.date.localeCompare(b.date)),
+        );
         setProfile(normalizeProfile(snap.docs.find((d) => d.id === PROFILE_ID)?.data()));
         setLoading(false);
         setLoadError(false);
@@ -49,6 +57,16 @@ export const useHealth = () => {
     days,
     analysis,
     profile,
+    bloodTests,
+    // bez merge: usunięty wskaźnik ma zniknąć z bazy
+    saveBloodTest: async (test: BloodTest) => {
+      if (!user || !db) throw new Error('Brak połączenia z bazą');
+      await setDoc(doc(db, 'users', user.uid, 'health', bloodDocId(test.date)), JSON.parse(JSON.stringify({ markers: test.markers })));
+    },
+    deleteBloodTest: async (date: string) => {
+      if (!user || !db) throw new Error('Brak połączenia z bazą');
+      await deleteDoc(doc(db, 'users', user.uid, 'health', bloodDocId(date)));
+    },
     // bez merge: usunięty lek ma zniknąć z bazy
     saveProfile: async (value: HealthProfile) => {
       if (!user || !db) throw new Error('Brak połączenia z bazą');

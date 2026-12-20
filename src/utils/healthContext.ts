@@ -2,6 +2,7 @@ import type { HistoricalDay, WeightEntry } from '../types';
 import { bpSummary, daysBetween, waistRatio, who5Result, GARMIN_KEYS, MOOD_KEYS, type GarminDay, type HealthDay } from './health';
 import { weeklyWeightPace } from './nutrition';
 import { formatProfile, type HealthProfile } from './healthProfile';
+import { formatBloodContext, type BloodTest } from './blood';
 
 type Point = { date: string; value: number };
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -43,6 +44,7 @@ export const buildHealthContext = (args: {
   weightLog: WeightEntry[];
   historicalDays: HistoricalDay[];
   profile?: HealthProfile | null;
+  bloodTests?: BloodTest[];
 }) => {
   const days = args.days.filter((d) => daysBetween(d.date, args.today) >= 0 && daysBetween(d.date, args.today) < 30);
 
@@ -81,6 +83,7 @@ export const buildHealthContext = (args: {
     nutrition: nutrition.length ? { days: nutrition.length, avgKcal: Math.round(mean(nutrition.map((n) => n.kcal))), avgProtein: Math.round(mean(nutrition.map((n) => n.protein))) } : null,
     daysWithData: days.length,
     profileLines: formatProfile(args.profile ?? null),
+    bloodLines: formatBloodContext(args.bloodTests ?? [], args.today),
   };
 };
 
@@ -108,6 +111,7 @@ export const formatHealthContext = (c: HealthContext): string => {
   );
   out.push('', 'ODŻYWIANIE (14 dni):');
   out.push(c.nutrition ? `- Dni z wpisami: ${c.nutrition.days}, średnio ${c.nutrition.avgKcal} kcal i ${c.nutrition.avgProtein} g białka` : '- Brak wpisów');
+  if (c.bloodLines.length) out.push('', 'BADANIA KRWI (wartości i zakresy z laboratorium użytkownika):', ...c.bloodLines);
   if (c.profileLines.length) out.push('', 'PROFIL ZDROWOTNY (ankieta użytkownika):', ...c.profileLines);
   return out.join('\n');
 };

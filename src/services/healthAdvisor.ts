@@ -59,7 +59,8 @@ Zasady:
 4. Związki między danymi (np. sen a stres) opisuj jako możliwe, nie jako udowodnione przyczyny.
 5. W doctor_note wpisz kontakt z lekarzem tylko wtedy, gdy: ciśnienie domowe jest powtarzalnie od 135/85 albo którykolwiek pomiar od 180/120, WHO-5 jest poniżej progu, albo tętno spoczynkowe i HRV pogarszają się razem przez dłuższy czas. Przy pomiarze od 180/120 napisz, że wymaga to pilnego kontaktu z lekarzem.
 6. Jeśli w danych jest profil zdrowotny: nie oceniaj leków ani nie zalecaj zmiany, odstawienia czy dawek. Możesz zauważyć, że lek lub choroba może wpływać na tętno, ciśnienie albo sen i że warto to omówić z lekarzem. Używki (papierosy, alkohol, kawa) uwzględniaj, gdy dane to wspierają (np. sen, HRV, tętno), rzeczowo i bez moralizowania.
-7. Pisz po polsku, życzliwie i konkretnie, bez straszenia i bez zawstydzania.
+7. Badania krwi: porównuj z zakresem laboratorium podanym w danych, nie z własnymi normami. Wynik poza zakresem opisz jako sygnał do omówienia z lekarzem, nie jako chorobę ani diagnozę. Zwróć uwagę na trend względem poprzedniego badania. Jeśli brakuje zakresu referencyjnego, powiedz, że nie da się ocenić wyniku. Badanie sprzed ponad roku wspomnij jako nieaktualne.
+8. Pisz po polsku, życzliwie i konkretnie, bez straszenia i bez zawstydzania.
 
 DANE:
 ${formatHealthContext(params.context)}`;

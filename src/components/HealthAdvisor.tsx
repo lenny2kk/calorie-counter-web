@@ -5,6 +5,7 @@ import { fetchHealthReport, type AreaStatus, type HealthReport } from '../servic
 import { buildHealthContext } from '../utils/healthContext';
 import type { HealthDay } from '../utils/health';
 import type { HealthProfile } from '../utils/healthProfile';
+import type { BloodTest } from '../utils/blood';
 
 const STATUS: Record<AreaStatus, { label: string; style: string }> = {
   good: { label: 'W normie', style: 'bg-emerald-500/15 text-emerald-300' },
@@ -18,8 +19,9 @@ export const HealthAdvisor: React.FC<{
   today: string;
   report: HealthReport | null;
   profile: HealthProfile | null;
+  bloodTests: BloodTest[];
   onSave: (report: HealthReport) => Promise<void>;
-}> = ({ days, today, report, profile, onSave }) => {
+}> = ({ days, today, report, profile, bloodTests, onSave }) => {
   const { apiKey, height, weightLog, historicalDays } = useCalorieTracker();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +30,8 @@ export const HealthAdvisor: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      const context = buildHealthContext({ days, today, heightCm: height, weightLog, historicalDays, profile });
-      if (context.daysWithData === 0) throw new Error('Za mało danych – wpisz samopoczucie albo pobierz dane z Garmina.');
+      const context = buildHealthContext({ days, today, heightCm: height, weightLog, historicalDays, profile, bloodTests });
+      if (context.daysWithData === 0 && context.bloodLines.length === 0) throw new Error('Za mało danych – wpisz samopoczucie albo pobierz dane z Garmina.');
       await onSave(await fetchHealthReport({ apiKey, context }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nie udało się wygenerować analizy.');
@@ -82,7 +84,7 @@ export const HealthAdvisor: React.FC<{
         {busy ? 'Analizuję…' : report ? 'Odśwież analizę' : 'Przeanalizuj moje dane'}
       </button>
       <p className="text-[11px] text-slate-500 leading-relaxed">
-        Do analizy wysyłane są same liczby z ostatnich 30 dni (bez imienia i adresu e-mail) do Google Gemini. To nie jest porada medyczna ani diagnoza.
+        Do analizy wysyłane są same liczby z ostatnich 30 dni i z ostatnich badań krwi (bez imienia i adresu e-mail) do Google Gemini. To nie jest porada medyczna ani diagnoza.
       </p>
     </section>
   );

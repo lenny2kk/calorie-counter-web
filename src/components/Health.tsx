@@ -6,6 +6,7 @@ import { useCalorieTracker, toLocalYYYYMMDD, parseLocalDate } from '../hooks/use
 import { useHealth } from '../hooks/useHealth';
 import { HealthAdvisor } from './HealthAdvisor';
 import { HealthProfileCard } from './HealthProfileCard';
+import { BloodCard } from './BloodCard';
 import {
   MOOD_KEYS,
   LIMITS,
@@ -489,9 +490,10 @@ export const Health: React.FC = () => {
       <Who5Card store={store} today={today} />
       <WaistCard key={`waist-${date}`} store={store} date={date} today={today} height={height} />
       <PressureCard key={`bp-${date}`} store={store} date={date} today={today} />
+      <BloodCard store={store} today={today} />
       <GarminCard days={store.days} />
       <Charts days={store.days} today={today} />
-      <HealthAdvisor days={store.days} today={today} report={store.analysis} profile={store.profile} onSave={store.saveAnalysis} />
+      <HealthAdvisor days={store.days} today={today} report={store.analysis} profile={store.profile} bloodTests={store.bloodTests} onSave={store.saveAnalysis} />
     </div>
   );
 };
