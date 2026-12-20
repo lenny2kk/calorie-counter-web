@@ -4,6 +4,7 @@ import { HeartPulse, Smile, Ruler, ClipboardList, Trash2, Watch } from 'lucide-r
 import { auth } from '../services/firebase';
 import { useCalorieTracker, toLocalYYYYMMDD, parseLocalDate } from '../hooks/useCalorieTracker';
 import { useHealth } from '../hooks/useHealth';
+import { HealthAdvisor } from './HealthAdvisor';
 import {
   MOOD_KEYS,
   LIMITS,
@@ -488,6 +489,7 @@ export const Health: React.FC = () => {
       <PressureCard key={`bp-${date}`} store={store} date={date} today={today} />
       <GarminCard days={store.days} />
       <Charts days={store.days} today={today} />
+      <HealthAdvisor days={store.days} today={today} report={store.analysis} onSave={store.saveAnalysis} />
     </div>
   );
 };

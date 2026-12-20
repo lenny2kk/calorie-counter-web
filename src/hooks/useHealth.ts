@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { arrayRemove, arrayUnion, collection, doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import { useCalorieTracker } from './useCalorieTracker';
+import type { HealthReport } from '../services/healthAdvisor';
 import { normalizeHealthDay, type BloodPressureReading, type HealthDay } from '../utils/health';
 
 /** Dane zdrowotne: users/{uid}/health/{YYYY-MM-DD}, posortowane rosnąco po dacie. */
 export const useHealth = () => {
   const { user } = useCalorieTracker();
   const [days, setDays] = useState<HealthDay[]>([]);
+  const [analysis, setAnalysis] = useState<HealthReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -21,6 +23,9 @@ export const useHealth = () => {
           .filter((d): d is HealthDay => d !== null)
           .sort((a, b) => a.date.localeCompare(b.date));
         setDays(list);
+        // Ostatnia analiza AI leży w tej samej kolekcji (id „analysis”), więc kasuje się razem z resztą danych
+        const saved = snap.docs.find((d) => d.id === 'analysis')?.data();
+        setAnalysis(saved && typeof saved.summary === 'string' ? (saved as HealthReport) : null);
         setLoading(false);
         setLoadError(false);
       },
@@ -39,6 +44,8 @@ export const useHealth = () => {
 
   return {
     days,
+    analysis,
+    saveAnalysis: (report: HealthReport) => write('analysis', { ...report }),
     loading,
     loadError,
     saveDay: (date: string, data: Partial<Omit<HealthDay, 'date' | 'bloodPressure'>>) => write(date, data),
