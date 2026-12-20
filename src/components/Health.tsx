@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
-import { HeartPulse, Smile, Ruler, ClipboardList, Trash2 } from 'lucide-react';
+import { HeartPulse, Smile, Ruler, ClipboardList, Trash2, Watch } from 'lucide-react';
+import { auth } from '../services/firebase';
 import { useCalorieTracker, toLocalYYYYMMDD, parseLocalDate } from '../hooks/useCalorieTracker';
 import { useHealth } from '../hooks/useHealth';
 import {
@@ -17,6 +18,7 @@ import {
   type Mood,
   type MoodKey,
   type HealthDay,
+  type GarminDay,
 } from '../utils/health';
 
 const MOOD_LABELS: Record<MoodKey, { label: string; hint: string; color: string }> = {
@@ -321,6 +323,58 @@ const PressureCard: React.FC<{ store: Store; date: string; today: string }> = ({
   );
 };
 
+const GarminCard: React.FC<{ days: HealthDay[] }> = ({ days }) => {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  // Dane z jednego dnia bywają niepełne, więc każdą wartość bierzemy z ostatniego dnia, który ją ma
+  const latest = (key: keyof GarminDay) => [...days].reverse().find((d) => d.garmin?.[key] !== undefined);
+  const rows: [string, keyof GarminDay, (v: number) => string][] = [
+    ['Sen', 'sleepSeconds', (v) => `${Math.floor(v / 3600)} h ${Math.floor((v % 3600) / 60)} min`],
+    ['Ocena snu', 'sleepScore', (v) => `${v}/100`],
+    ['HRV (noc)', 'hrv', (v) => `${v} ms`],
+    ['Tętno spocz.', 'restingHr', (v) => `${v}/min`],
+    ['Stres', 'stress', (v) => `${v}/100`],
+    ['Body Battery (max)', 'bbMax', (v) => `${v}/100`],
+    ['Kroki', 'steps', (v) => v.toLocaleString('pl-PL')],
+  ];
+
+  const refresh = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const token = await auth?.currentUser?.getIdToken();
+      const res = await fetch('/api/garmin-sync', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+      const body = await res.json().catch(() => ({}));
+      setMessage(res.ok ? `Pobrano dni: ${body.days}` : body.error ?? 'Nie udało się pobrać danych.');
+    } catch {
+      setMessage('Brak połączenia z serwerem.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className={card}>
+      <Title Icon={Watch}>Garmin</Title>
+      <ul className="grid grid-cols-2 gap-2">
+        {rows.map(([label, key, format]) => {
+          const day = latest(key);
+          return day && (
+            <li key={key} className="rounded-xl border border-slate-800 px-3 py-2">
+              <p className="text-[11px] text-slate-500">{label} · {fmtDate(day.date)}</p>
+              <p className="text-base font-bold text-slate-100">{format(day.garmin![key]!)}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className={primary} disabled={busy} onClick={refresh}>
+        {busy ? 'Pobieranie…' : 'Pobierz z Garmina'}
+      </button>
+      {message && <p className="text-xs text-slate-300 break-all" role="status">{message}</p>}
+    </section>
+  );
+};
+
 type Point = { date: string; [key: string]: number | string };
 
 const fmtShort = (t: number) => new Date(t).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
@@ -363,6 +417,9 @@ const Charts: React.FC<{ days: HealthDay[]; today: string }> = ({ days, today })
     return { date: d.date, sys: avg('sys'), dia: avg('dia') };
   });
 
+  const garmin = (key: keyof GarminDay, scale = (v: number) => v) =>
+    days.filter((d) => d.garmin?.[key] !== undefined && inRange(d)).map((d) => ({ date: d.date, v: scale(d.garmin![key]!) }));
+
   if (!days.length) return null;
   return (
     <section className={card}>
@@ -381,6 +438,11 @@ const Charts: React.FC<{ days: HealthDay[]; today: string }> = ({ days, today })
       <Chart title="WHO-5" data={who5} lines={[{ key: 'score', name: 'WHO-5', color: '#34d399' }]} />
       <Chart title="Obwód pasa (cm)" data={waist} lines={[{ key: 'cm', name: 'Pas', color: '#f5b21f' }]} />
       <Chart title="Ciśnienie (średnia z dnia)" data={pressure} lines={[{ key: 'sys', name: 'Skurczowe', color: '#f87171' }, { key: 'dia', name: 'Rozkurczowe', color: '#60a5fa' }]} />
+      <Chart title="Sen (godziny, Garmin)" data={garmin('sleepSeconds', (v) => Math.round(v / 360) / 10)} lines={[{ key: 'v', name: 'Sen', color: '#60a5fa' }]} />
+      <Chart title="HRV w nocy (ms)" data={garmin('hrv')} lines={[{ key: 'v', name: 'HRV', color: '#34d399' }]} />
+      <Chart title="Tętno spoczynkowe" data={garmin('restingHr')} lines={[{ key: 'v', name: 'Tętno', color: '#f87171' }]} />
+      <Chart title="Stres (Garmin)" data={garmin('stress')} lines={[{ key: 'v', name: 'Stres', color: '#f5b21f' }]} />
+      <Chart title="Kroki" data={garmin('steps')} lines={[{ key: 'v', name: 'Kroki', color: '#a095ad' }]} />
     </section>
   );
 };
@@ -424,6 +486,7 @@ export const Health: React.FC = () => {
       <Who5Card store={store} today={today} />
       <WaistCard key={`waist-${date}`} store={store} date={date} today={today} height={height} />
       <PressureCard key={`bp-${date}`} store={store} date={date} today={today} />
+      <GarminCard days={store.days} />
       <Charts days={store.days} today={today} />
     </div>
   );

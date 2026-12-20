@@ -21,6 +21,13 @@ describe('normalizeHealthDay', () => {
   });
 });
 
+describe('dane z Garmina', () => {
+  it('zostawia tylko znane, poprawne liczby', () => {
+    expect(normalizeHealthDay('2026-12-20', { garmin: { restingHr: 52, hrv: '60', steps: -1, other: 5 } }))
+      .toEqual({ date: '2026-12-20', garmin: { restingHr: 52 } });
+  });
+});
+
 describe('who5Result', () => {
   it('liczy wynik 0–100', () => {
     expect(who5Result([5, 5, 5, 5, 5])).toEqual({ score: 100, low: false, weakItem: false });

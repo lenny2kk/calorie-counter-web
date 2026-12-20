@@ -12,7 +12,11 @@ export interface BloodPressureReading {
   pulse?: number;
 }
 
+export const GARMIN_KEYS = ['restingHr', 'hrv', 'sleepSeconds', 'deepSeconds', 'remSeconds', 'sleepScore', 'stress', 'bbMax', 'bbMin', 'steps'] as const;
+export type GarminDay = Partial<Record<(typeof GARMIN_KEYS)[number], number>>;
+
 export interface HealthDay {
+  garmin?: GarminDay;
   date: string; // YYYY-MM-DD
   mood?: Mood;
   who5?: number[];
@@ -62,6 +66,11 @@ export const normalizeHealthDay = (id: string, raw: unknown): HealthDay | null =
     );
     if (readings.length) day.bloodPressure = readings;
   }
+  const garmin: GarminDay = {};
+  for (const key of GARMIN_KEYS) {
+    if (inRange(data.garmin?.[key], [0, 200_000])) garmin[key] = data.garmin[key];
+  }
+  if (Object.keys(garmin).length) day.garmin = garmin;
   return day;
 };
 
