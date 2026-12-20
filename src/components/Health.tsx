@@ -5,6 +5,7 @@ import { auth } from '../services/firebase';
 import { useCalorieTracker, toLocalYYYYMMDD, parseLocalDate } from '../hooks/useCalorieTracker';
 import { useHealth } from '../hooks/useHealth';
 import { HealthAdvisor } from './HealthAdvisor';
+import { HealthProfileCard } from './HealthProfileCard';
 import {
   MOOD_KEYS,
   LIMITS,
@@ -478,6 +479,7 @@ export const Health: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      <HealthProfileCard profile={store.profile} onSave={store.saveProfile} />
       <label className="block">
         <span className="block text-xs text-slate-500 mb-1">Dzień wpisu</span>
         <input type="date" className={input} value={date} max={today} onChange={(e) => e.target.value && setPicked(e.target.value < today ? e.target.value : null)} />
@@ -489,7 +491,7 @@ export const Health: React.FC = () => {
       <PressureCard key={`bp-${date}`} store={store} date={date} today={today} />
       <GarminCard days={store.days} />
       <Charts days={store.days} today={today} />
-      <HealthAdvisor days={store.days} today={today} report={store.analysis} onSave={store.saveAnalysis} />
+      <HealthAdvisor days={store.days} today={today} report={store.analysis} profile={store.profile} onSave={store.saveAnalysis} />
     </div>
   );
 };

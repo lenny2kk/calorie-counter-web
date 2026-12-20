@@ -3,6 +3,7 @@ import { arrayRemove, arrayUnion, collection, doc, onSnapshot, setDoc } from 'fi
 import { db } from '../services/firebase';
 import { useCalorieTracker } from './useCalorieTracker';
 import type { HealthReport } from '../services/healthAdvisor';
+import { normalizeProfile, PROFILE_ID, type HealthProfile } from '../utils/healthProfile';
 import { normalizeHealthDay, type BloodPressureReading, type HealthDay } from '../utils/health';
 
 /** Dane zdrowotne: users/{uid}/health/{YYYY-MM-DD}, posortowane rosnąco po dacie. */
@@ -10,6 +11,7 @@ export const useHealth = () => {
   const { user } = useCalorieTracker();
   const [days, setDays] = useState<HealthDay[]>([]);
   const [analysis, setAnalysis] = useState<HealthReport | null>(null);
+  const [profile, setProfile] = useState<HealthProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -26,6 +28,7 @@ export const useHealth = () => {
         // Ostatnia analiza AI leży w tej samej kolekcji (id „analysis”), więc kasuje się razem z resztą danych
         const saved = snap.docs.find((d) => d.id === 'analysis')?.data();
         setAnalysis(saved && typeof saved.summary === 'string' ? (saved as HealthReport) : null);
+        setProfile(normalizeProfile(snap.docs.find((d) => d.id === PROFILE_ID)?.data()));
         setLoading(false);
         setLoadError(false);
       },
@@ -45,6 +48,12 @@ export const useHealth = () => {
   return {
     days,
     analysis,
+    profile,
+    // bez merge: usunięty lek ma zniknąć z bazy
+    saveProfile: async (value: HealthProfile) => {
+      if (!user || !db) throw new Error('Brak połączenia z bazą');
+      await setDoc(doc(db, 'users', user.uid, 'health', PROFILE_ID), JSON.parse(JSON.stringify(value)));
+    },
     saveAnalysis: (report: HealthReport) => write('analysis', { ...report }),
     loading,
     loadError,

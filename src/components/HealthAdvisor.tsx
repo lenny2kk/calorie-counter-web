@@ -4,6 +4,7 @@ import { useCalorieTracker } from '../hooks/useCalorieTracker';
 import { fetchHealthReport, type AreaStatus, type HealthReport } from '../services/healthAdvisor';
 import { buildHealthContext } from '../utils/healthContext';
 import type { HealthDay } from '../utils/health';
+import type { HealthProfile } from '../utils/healthProfile';
 
 const STATUS: Record<AreaStatus, { label: string; style: string }> = {
   good: { label: 'W normie', style: 'bg-emerald-500/15 text-emerald-300' },
@@ -16,8 +17,9 @@ export const HealthAdvisor: React.FC<{
   days: HealthDay[];
   today: string;
   report: HealthReport | null;
+  profile: HealthProfile | null;
   onSave: (report: HealthReport) => Promise<void>;
-}> = ({ days, today, report, onSave }) => {
+}> = ({ days, today, report, profile, onSave }) => {
   const { apiKey, height, weightLog, historicalDays } = useCalorieTracker();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export const HealthAdvisor: React.FC<{
     setBusy(true);
     setError(null);
     try {
-      const context = buildHealthContext({ days, today, heightCm: height, weightLog, historicalDays });
+      const context = buildHealthContext({ days, today, heightCm: height, weightLog, historicalDays, profile });
       if (context.daysWithData === 0) throw new Error('Za mało danych – wpisz samopoczucie albo pobierz dane z Garmina.');
       await onSave(await fetchHealthReport({ apiKey, context }));
     } catch (err) {
