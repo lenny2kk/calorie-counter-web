@@ -1,7 +1,7 @@
 {
-  "name": "CalorieCounter – dziennik kalorii",
-  "short_name": "CalorieCounter",
-  "description": "Dziennik kalorii i makroskładników z Dietetykiem AI, dziennikiem wagi i treningów.",
+  "name": "Monitor Zdrowia",
+  "short_name": "Zdrowie",
+  "description": "Dieta z Dietetykiem AI, waga, treningi, samopoczucie i ciśnienie w jednym miejscu.",
   "lang": "pl",
   "start_url": "/",
   "scope": "/",

@@ -366,7 +366,7 @@ export const Settings: React.FC = () => {
 
         {pushSupport === 'needs-install' && (
           <div className="text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-xl p-3 leading-relaxed">
-            Na iPhonie powiadomienia działają tylko w aplikacji dodanej do ekranu początkowego: w Safari stuknij <b>Udostępnij</b> → <b>Do ekranu początkowego</b>, a potem otwórz CalorieCounter z ikony i włącz powiadomienia tutaj.
+            Na iPhonie powiadomienia działają tylko w aplikacji dodanej do ekranu początkowego: w Safari stuknij <b>Udostępnij</b> → <b>Do ekranu początkowego</b>, a potem otwórz aplikację Zdrowie z ikony i włącz powiadomienia tutaj.
           </div>
         )}
         {pushSupport === 'unsupported' && (

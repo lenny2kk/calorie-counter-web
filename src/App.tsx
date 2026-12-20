@@ -10,7 +10,8 @@ import { Auth } from './components/Auth';
 import { useCalorieTracker } from './hooks/useCalorieTracker';
 import { firebaseInitError } from './services/firebase';
 import {
-  CalendarDays,
+  UtensilsCrossed,
+  HeartPulse,
   BarChart3,
   Dumbbell,
   Settings as SettingsIcon,
@@ -20,6 +21,7 @@ import {
 const ProductSearch = lazy(() => import('./components/ProductSearch').then(m => ({ default: m.ProductSearch })));
 const Gym = lazy(() => import('./components/Gym').then(m => ({ default: m.Gym })));
 const Statistics = lazy(() => import('./components/Statistics').then(m => ({ default: m.Statistics })));
+const Health = lazy(() => import('./components/Health').then(m => ({ default: m.Health })));
 const Settings = lazy(() => import('./components/Settings').then(m => ({ default: m.Settings })));
 
 const ScreenFallback = () => (
@@ -29,7 +31,7 @@ const ScreenFallback = () => (
 );
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type TabId = 'dashboard' | 'statistics' | 'gym' | 'settings';
+type TabId = 'dashboard' | 'statistics' | 'gym' | 'health' | 'settings';
 type MealCategoryId = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 
 // Navigation page stack for sub-views inside "Mój Dzień"
@@ -127,6 +129,7 @@ function InnerApp() {
   const renderContent = () => {
     if (activeTab === 'statistics') return <Statistics />;
     if (activeTab === 'gym') return <Gym />;
+    if (activeTab === 'health') return <Health />;
     if (activeTab === 'settings') return <Settings />;
 
     // Dashboard tab – subpage routing
@@ -162,14 +165,16 @@ function InnerApp() {
   };
 
   const tabs: { id: TabId; label: string; Icon: React.FC<{ className?: string }> }[] = [
-    { id: 'dashboard', label: 'Mój Dzień', Icon: CalendarDays },
-    { id: 'statistics', label: 'Statystyki', Icon: BarChart3 },
+    { id: 'dashboard', label: 'Dieta', Icon: UtensilsCrossed },
     { id: 'gym', label: 'Siłownia', Icon: Dumbbell },
+    { id: 'health', label: 'Zdrowie', Icon: HeartPulse },
+    { id: 'statistics', label: 'Statystyki', Icon: BarChart3 },
     { id: 'settings', label: 'Ustawienia', Icon: SettingsIcon },
   ];
 
   const pageTitles: Record<TabId, string> = {
-    dashboard: 'Mój Dzień',
+    dashboard: 'Dieta',
+    health: 'Zdrowie',
     statistics: 'Statystyki',
     gym: 'Siłownia',
     settings: 'Ustawienia',
@@ -186,7 +191,7 @@ function InnerApp() {
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-slate-50">
             {pageTitles[activeTab]}
           </h1>
-          <div className="flex items-center gap-2 text-slate-400" aria-label="CalorieCounter">
+          <div className="flex items-center gap-2 text-slate-400" aria-label="Monitor Zdrowia">
             <svg viewBox="0 0 64 64" className="w-7 h-7" aria-hidden="true">
               <circle cx="32" cy="32" r="18" fill="none" className="stroke-slate-800" strokeWidth="8" />
               <circle cx="32" cy="32" r="18" fill="none" className="stroke-emerald-500" strokeWidth="8" strokeLinecap="round" strokeDasharray="80 200" transform="rotate(-90 32 32)" />
@@ -209,7 +214,7 @@ function InnerApp() {
         className="fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(env(safe-area-inset-bottom),0.75rem)] pointer-events-none"
         aria-label="Nawigacja główna"
       >
-        <div className="pointer-events-auto max-w-lg mx-auto grid grid-cols-4 gap-1 p-1.5 rounded-[22px] bg-slate-900/90 border border-slate-800 backdrop-blur-xl shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
+        <div className="pointer-events-auto max-w-lg mx-auto grid grid-cols-5 gap-1 p-1.5 rounded-[22px] bg-slate-900/90 border border-slate-800 backdrop-blur-xl shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
           {tabs.map(({ id, label, Icon }) => {
             const isActive = activeTab === id;
             return (

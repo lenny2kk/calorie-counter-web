@@ -1,4 +1,4 @@
-/* Service worker CalorieCounter – odbiera powiadomienia push (Firebase Cloud Messaging)
+/* Service worker Monitor Zdrowia – odbiera powiadomienia push (Firebase Cloud Messaging)
  * i pokazuje je także wtedy, gdy aplikacja jest zamknięta. */
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -13,7 +13,7 @@ self.addEventListener('push', (event) => {
     payload = { data: { body: event.data && event.data.text() } };
   }
   const data = payload.data || payload.notification || {};
-  const title = data.title || 'CalorieCounter';
+  const title = data.title || 'Monitor Zdrowia';
   const options = {
     body: data.body || '',
     icon: '/icon-192.png',

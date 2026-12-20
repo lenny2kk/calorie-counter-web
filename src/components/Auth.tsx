@@ -89,7 +89,7 @@ export const Auth: React.FC = () => {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-400 mb-3 border border-emerald-500/20">
           <KeyRound className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-black tracking-tight text-slate-100">CalorieCounter</h1>
+        <h1 className="text-2xl font-black tracking-tight text-slate-100">Monitor Zdrowia</h1>
         <p className="text-slate-500 text-xs mt-1">Twój inteligentny dziennik kalorii w chmurze</p>
       </div>
 

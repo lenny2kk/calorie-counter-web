@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   try {
     const sent = await sendToUser(uid, {
       title: 'Powiadomienia działają ✅',
-      body: 'Tak będą wyglądać przypomnienia o posiłkach z CalorieCounter.',
+      body: 'Tak będą wyglądać przypomnienia o posiłkach z Monitora Zdrowia.',
       tag: 'test',
     });
     return json(200, { sent });
